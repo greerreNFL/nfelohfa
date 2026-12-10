@@ -1,16 +1,21 @@
 import numpy
 
 from .Features import FEATURES
+from .Combiners import build_combiner
 
 
 class AdjustedHFA:
     '''
     Class for applying features that adjust BaseHFA.
     Training lives on Optimizer.
+
+    Each feature writes a raw {feature}_adj column. The Combiner
+    then rewrites those columns and hfa_adj on the df.
     '''
-    def __init__(self, games, features):
+    def __init__(self, games, features, combine):
         self.games = games.copy()
         self.features = features
+        self.combiner = build_combiner(combine)
 
     def apply_features(self, df=None, features=None, round_output=False):
         '''
@@ -26,14 +31,12 @@ class AdjustedHFA:
         if df is None:
             df=self.games
         df = df.copy()
-        ## init hfa_adj ##
-        df['hfa_adj'] = df['hfa_base']
-        for k,v in features.items():
-            ## calc adj
+        ## write raw point adj for every feature ##
+        for k, v in features.items():
             feat = FEATURES[k](weight=v)
             df['{0}_adj'.format(k)] = feat.apply(df['hfa_base'], df[k])
-            ## add to hfa_adj ##
-            df['hfa_adj'] = df['hfa_adj'] + df['{0}_adj'.format(k)]
+        ## Combiner attributes cols and writes hfa_adj onto the df ##
+        df = self.combiner.combine(df, list(features.keys()))
         ## if the field is neutral, remove the base, leaving only the adjs, which we
         ## hypothesize to still be relevant ##
         df['hfa_adj'] = numpy.where(

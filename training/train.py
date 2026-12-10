@@ -65,7 +65,8 @@ def run_training(plan):
             level=plan.base['level'],
             level_weeks=plan.base['level_weeks'],
             reg_weeks=plan.base['reg_weeks'],
-            kick_in=plan.base['kick_in']
+            kick_in=plan.base['kick_in'],
+            combine=plan.combine
         )
         records_name = 'optimization_records.csv'
     wall_seconds = time.time() - started

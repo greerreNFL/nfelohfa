@@ -10,26 +10,31 @@ class Config:
     team_strength: qbelo_base and elo_per_point
     base: rolling HFA params
     features: name -> weight
+    combine: {mode, args?}
     '''
-    def __init__(self, team_strength, base, features):
+    def __init__(self, team_strength, base, features, combine):
         self.team_strength = team_strength
         self.base = base
         self.features = features
+        self.combine = combine
 
     @classmethod
     def from_dict(cls, data):
         return cls(
             team_strength=data['team_strength'],
             base=data['base'],
-            features=data['features']
+            features=data['features'],
+            combine=data['combine']
         )
 
     def to_dict(self):
         return {
             'team_strength': self.team_strength,
             'base': self.base,
-            'features': self.features
+            'features': self.features,
+            'combine': self.combine
         }
+
 
     @classmethod
     def load(cls, path=None):

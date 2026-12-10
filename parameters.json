@@ -9,12 +9,19 @@
         "reg_weeks" : 276,
         "kick_in" : 1.0
     },
+    "combine" : {
+        "mode" : "bliss",
+        "args" : {
+            "c_pos" : 2.0,
+            "c_neg" : 1.0
+        }
+    },
     "features" : {
-        "home_bye" : 0.300,
+        "home_bye" : 0.408,
         "away_bye" : -1.000,
-        "home_time_advantage" : 0.172,
-        "dif_surface" : 0.329,
-        "div_game" : -0.307,
-        "week_1" : -0.490
+        "home_time_advantage" : 0.173,
+        "dif_surface" : 0.345,
+        "div_game" : -0.405,
+        "week_1" : -0.635
     }
 }

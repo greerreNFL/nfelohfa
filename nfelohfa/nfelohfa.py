@@ -26,7 +26,8 @@ def calc_hfa():
     games = build_all(base.games_w_hfa)
     adj = AdjustedHFA(
         games=games,
-        features=config.features
+        features=config.features,
+        combine=config.combine
     )
     ## run ##
     hfa = adj.apply_features(round_output=True)
@@ -81,5 +82,6 @@ def optimize_adjs(
     return Optimizer.optimize_adjs(
         features=features,
         runs=runs,
-        hold_out=hold_out
+        hold_out=hold_out,
+        combine=config.combine
     )

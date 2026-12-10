@@ -17,16 +17,22 @@ class Optimizer:
     Fits BaseHFA params (brute force) and feature weights (SLSQP).
     Train/test split and SLSQP settings match the previous AdjustedHFA.optimize.
     '''
-    def __init__(self, games, features, level=2.5, tol=0.000001, step=0.00001, method='SLSQP'):
+    def __init__(self, games, features, combine, level=2.5, tol=0.000001, step=0.00001, method='SLSQP', split_mask=None):
         self.games = games.copy()
         self.features = features
         self.features_key_array = list(features.keys()) ## keep ordering for reference
         self.features_value_array = [self.features[k] for k in self.features_key_array]
         self.level = level
-        self.adj = AdjustedHFA(games=self.games, features=self.features)
+        self.combine = combine
+        self.adj = AdjustedHFA(
+            games=self.games,
+            features=self.features,
+            combine=combine
+        )
         self.grader = Grader(level=level)
         ## optimizer ##
-        self.train_df, self.test_df = self.train_test_split()
+        ## split_mask: optional bool array (True=train); same mask → paired runs ##
+        self.train_df, self.test_df = self.train_test_split(split_mask=split_mask)
         self.best_guesses = [v/2 + .5 for v in self.features_value_array] ## normalized
         self.bounds = tuple((0, 1) for _ in range(len(self.best_guesses))) ## normalized
         self.optimized_features = None
@@ -35,10 +41,19 @@ class Optimizer:
         self.step = step
         self.method = method
 
-    def train_test_split(self):
+    def train_test_split(self, split_mask=None):
         '''
-        Randomly split the df into a 60/40 train/test
+        Randomly split the df into a 60/40 train/test.
+        If split_mask is provided (bool, True=train), use it instead of drawing.
         '''
+        if split_mask is not None:
+            split_mask = numpy.asarray(split_mask, dtype=bool)
+            if len(split_mask) != len(self.games):
+                raise ValueError('split_mask length must match games')
+            return (
+                self.games[split_mask].copy(),
+                self.games[~split_mask].copy()
+            )
         mask = numpy.random.choice(
             a=['train', 'test'],
             size=len(self.games),
@@ -157,7 +172,9 @@ class Optimizer:
             level=2.5,
             level_weeks=15,
             reg_weeks=280,
-            kick_in=.75
+            kick_in=.75,
+            *,
+            combine
         ):
         '''
         Randomly samples
@@ -166,6 +183,7 @@ class Optimizer:
         * features: an array with the features to optimize
         * runs: number of times to perform the optimization
         * hold_out: if set to true, randomly holds out one feature
+        * combine: combiner config (Plan / config.combine)
         Output is saved to output_dir / optimization_records.csv
         '''
         print('Optimizing the HFA Adj parameters...')
@@ -213,7 +231,8 @@ class Optimizer:
             opt = Optimizer(
                 games=games,
                 features=features_local,
-                level=level
+                level=level,
+                combine=combine
             )
             opt.optimize()
             ## index in optimization_records.csv ##

@@ -1,6 +1,8 @@
 import json
 import pathlib
 
+from nfelohfa.config import Config
+
 
 REPO_ROOT = pathlib.Path(__file__).parent.parent.resolve()
 RUNS_DIR = REPO_ROOT / 'training' / 'runs'
@@ -36,13 +38,19 @@ class Plan:
             features=None,
             runs=40000,
             hold_out=True,
-            base=None
+            base=None,
+            combine=None
         ):
         self.run_id = run_id
         self.stage = stage
         self.features = list(features) if features is not None else list(DEFAULT_FEATURES)
         self.runs = runs
         self.hold_out = hold_out
+        ## combine is required; fall back to parameters.json when omitted from plan ##
+        if combine is None:
+            self.combine = dict(Config.load().combine)
+        else:
+            self.combine = dict(combine)
         if base is not None:
             self.base = dict(base)
         elif stage == 'base':
@@ -65,7 +73,8 @@ class Plan:
             'features' : self.features,
             'runs' : self.runs,
             'hold_out' : self.hold_out,
-            'base' : self.base
+            'base' : self.base,
+            'combine' : self.combine
         }
 
     @classmethod
@@ -76,7 +85,8 @@ class Plan:
             features=data.get('features'),
             runs=data.get('runs', 40000),
             hold_out=data.get('hold_out', True),
-            base=data.get('base')
+            base=data.get('base'),
+            combine=data.get('combine')
         )
 
     @classmethod

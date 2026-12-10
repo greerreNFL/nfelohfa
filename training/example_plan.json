@@ -16,5 +16,12 @@
         "level_weeks": 15,
         "reg_weeks": 280,
         "kick_in": 0.75
+    },
+    "combine": {
+        "mode": "bliss",
+        "args": {
+            "c_pos": 2.0,
+            "c_neg": 1.0
+        }
     }
 }
